@@ -1,33 +1,45 @@
 from flask import Blueprint, jsonify, request
+from sqlalchemy.orm import Session
+from database import get_db
+from use_cases.profesor_use_cases import ProfesorUseCases
 
-def create_profesor_routes(use_cases):
+def create_profesor_routes():
     bp = Blueprint("profesores", __name__)
+
+    # Obtiene una sesión de base de datos por request
+    def get_use_case():
+        db: Session = next(get_db())
+        return ProfesorUseCases(db)
 
     @bp.route("/profesores", methods=["GET"])
     def listar():
-        return jsonify(use_cases.listar()), 200
+        service = get_use_case()
+        return jsonify(service.listar()), 200
 
     @bp.route("/profesores/<int:id>", methods=["GET"])
     def obtener(id):
-        profesor = use_cases.obtener(id)
+        service = get_use_case()
+        profesor = service.obtener(id)
         if not profesor:
             return jsonify({"error": "Profesor no encontrado"}), 404
         return jsonify(profesor.to_dict()), 200
 
     @bp.route("/profesores", methods=["POST"])
     def crear():
+        service = get_use_case()
         data = request.get_json()
         try:
-            profesor = use_cases.crear(data)
+            profesor = service.crear(data)
             return jsonify(profesor.to_dict()), 201
         except ValueError as e:
             return jsonify({"error": str(e)}), 400
 
     @bp.route("/profesores/<int:id>", methods=["PUT"])
     def actualizar(id):
+        service = get_use_case()
         data = request.get_json()
         try:
-            profesor = use_cases.actualizar(id, data)
+            profesor = service.actualizar(id, data)
             if not profesor:
                 return jsonify({"error": "Profesor no encontrado"}), 404
             return jsonify(profesor.to_dict()), 200
@@ -36,7 +48,8 @@ def create_profesor_routes(use_cases):
 
     @bp.route("/profesores/<int:id>", methods=["DELETE"])
     def eliminar(id):
-        eliminado = use_cases.eliminar(id)
+        service = get_use_case()
+        eliminado = service.eliminar(id)
         if not eliminado:
             return jsonify({"error": "Profesor no encontrado"}), 404
         return jsonify({"message": "Profesor eliminado"}), 200

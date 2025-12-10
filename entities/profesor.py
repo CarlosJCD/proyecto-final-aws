@@ -1,10 +1,14 @@
-class Profesor:
-    def __init__(self, id, numeroEmpleado, nombres, apellidos, horasClase):
-        self.id = id
-        self.numeroEmpleado = numeroEmpleado
-        self.nombres = nombres
-        self.apellidos = apellidos
-        self.horasClase = horasClase
+from sqlalchemy import Column, Integer, String
+from database import Base
+
+class Profesor(Base):
+    __tablename__ = "profesores"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    numeroEmpleado = Column(String(255))
+    nombres = Column(String(255))
+    apellidos = Column(String(255))
+    horasClase = Column(Integer)
 
     def to_dict(self):
         return {
