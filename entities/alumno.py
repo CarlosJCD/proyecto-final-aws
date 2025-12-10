@@ -1,16 +1,24 @@
-class Alumno:
-    def __init__(self, id, nombres, apellidos, matricula, promedio):
-        self.id = id
-        self.nombres = nombres
-        self.apellidos = apellidos
-        self.matricula = matricula
-        self.promedio = promedio
+from sqlalchemy import Column, Integer, String, Float
+from database import Base
 
+class Alumno(Base):
+    __tablename__ = "alumnos"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    nombre = Column(String(255))
+    apellido = Column(String(255))
+    matricula = Column(String(255))
+    password = Column(String(255))
+    promedio = Column(Float(255))
+    fotoPerfilUrl = Column(String(500), nullable=True)
+    
     def to_dict(self):
         return {
             "id": self.id,
-            "nombres": self.nombres,
-            "apellidos": self.apellidos,
+            "nombres": self.nombre,
+            "apellidos": self.apellido,
             "matricula": self.matricula,
-            "promedio": self.promedio
+            "password": self.password,
+            "promedio": self.promedio,
+            "fotoPerfilUrl": self.fotoPerfilUrl
         }
